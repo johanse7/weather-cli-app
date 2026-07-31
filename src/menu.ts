@@ -10,12 +10,12 @@ import {
 } from "./actions.ts";
 import { saveData } from "./storage.ts";
 import type { AppData } from "./types.ts";
-import { printMenu } from "./ui.ts";
+import { cyan, error, printMenu, success } from "./ui.ts";
 
 const PROMPT_PREFIX = "-> ";
 
 export async function runMenu(data: AppData): Promise<void> {
-  console.log("Bienvenido a la aplicacion de clima!");
+  console.log(success("Bienvenido a la aplicacion de clima!"));
   const io = createInterface({ input, output });
   const prompt = makePrompt(io);
   let running = true;
@@ -23,7 +23,7 @@ export async function runMenu(data: AppData): Promise<void> {
   try {
     while (running) {
       printMenu(data.cities.length, data.unit);
-      const option = (await prompt("Selecciona una opcion: ")).trim();
+      const option = (await prompt(cyan("Selecciona una opcion: "))).trim();
 
       try {
         switch (option) {
@@ -65,19 +65,17 @@ export async function runMenu(data: AppData): Promise<void> {
           }
           case "9": {
             running = false;
-            console.log("Hasta luego!");
+            console.log(success("Hasta luego!"));
             break;
           }
           default: {
-            console.log("Opcion invalida.");
+            console.log(error("Opcion invalida."));
             break;
           }
         }
       } catch (error) {
         console.log(
-          error instanceof Error
-            ? error.message
-            : "Ocurrio un error inesperado.",
+          error instanceof Error ? error.message : "Ocurrio un error inesperado.",
         );
       }
     }

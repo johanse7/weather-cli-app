@@ -1,18 +1,25 @@
 import type { AppData, GeocodingResult } from "./types.ts";
-import { formatCityLabel, unitSymbol } from "./ui.ts";
+import {
+  cyan,
+  error as errorText,
+  formatCityLabel,
+  success,
+  temperature,
+  unitSymbol,
+} from "./ui.ts";
 import { getCurrentTemperature, searchCity } from "./weather-api.ts";
 
 type PromptFn = (message: string) => Promise<string>;
 
 export async function showDefaultCityWeather(data: AppData): Promise<void> {
   if (!data.defaultCityId) {
-    console.log("No hay ciudad default configurada.");
+    console.log(errorText("No hay ciudad default configurada."));
     return;
   }
 
   const city = data.cities.find((item) => item.id === data.defaultCityId);
   if (!city) {
-    console.log("La ciudad default ya no existe en tu lista.");
+    console.log(errorText("La ciudad default ya no existe en tu lista."));
     return;
   }
 
@@ -21,7 +28,7 @@ export async function showDefaultCityWeather(data: AppData): Promise<void> {
 
 export async function showAllCitiesWeather(data: AppData): Promise<void> {
   if (data.cities.length === 0) {
-    console.log("No hay ciudades guardadas.");
+    console.log(errorText("No hay ciudades guardadas."));
     return;
   }
 
@@ -36,25 +43,25 @@ export async function addCity(
 ): Promise<boolean> {
   const query = (await prompt("Ingresa el nombre de la ciudad: ")).trim();
   if (!query) {
-    console.log("Debes ingresar un nombre de ciudad.");
+    console.log(errorText("Debes ingresar un nombre de ciudad."));
     return false;
   }
 
   const result = await searchCity(query);
 
   if (!result.length) {
-    console.log("No encontramos la ciudad.");
+    console.log(errorText("No encontramos la ciudad."));
     return false;
   }
 
-  console.log("resulttado de busqueda:");
+  console.log(cyan("Resultado de busqueda:"));
   printCities(result, null);
 
   const confirm = (await prompt("Deseas agregarla? (s/n): "))
     .trim()
     .toLowerCase();
   if (confirm !== "s") {
-    console.log("Operacion cancelada.");
+    console.log(errorText("Operacion cancelada."));
     return false;
   }
 
@@ -73,7 +80,7 @@ export async function addCity(
     data.defaultCityId = cityIdSelected.id;
   }
 
-  console.log("Ciudad agregada correctamente.");
+  console.log(success("Ciudad agregada correctamente."));
   return true;
 }
 
@@ -82,7 +89,7 @@ export async function removeCity(
   prompt: PromptFn,
 ): Promise<boolean> {
   if (data.cities.length === 0) {
-    console.log("No hay ciudades para eliminar.");
+    console.log(errorText("No hay ciudades para eliminar."));
     return false;
   }
 
@@ -104,7 +111,7 @@ export async function removeCity(
     data.defaultCityId = data.cities[0]?.id ?? null;
   }
 
-  console.log(`Eliminaste: ${formatCityLabel(cityIdSelected)}`);
+  console.log(success(`Eliminaste: ${formatCityLabel(cityIdSelected)}`));
   return true;
 }
 
@@ -113,7 +120,7 @@ export async function setDefaultCity(
   prompt: PromptFn,
 ): Promise<boolean> {
   if (data.cities.length === 0) {
-    console.log("No hay ciudades guardadas.");
+    console.log(errorText("No hay ciudades guardadas."));
     return false;
   }
 
@@ -122,18 +129,18 @@ export async function setDefaultCity(
   const index = Number(raw) - 1;
 
   if (!Number.isInteger(index) || index < 0 || index >= data.cities.length) {
-    console.log("Seleccion invalida.");
+    console.log(errorText("Seleccion invalida."));
     return false;
   }
 
   const selectedCity = data.cities[index];
   if (!selectedCity) {
-    console.log("Seleccion invalida.");
+    console.log(errorText("Seleccion invalida."));
     return false;
   }
 
   data.defaultCityId = selectedCity.id;
-  console.log(`Ciudad default actualizada: ${formatCityLabel(selectedCity)}`);
+  console.log(success(`Ciudad default actualizada: ${formatCityLabel(selectedCity)}`));
   return true;
 }
 
@@ -141,24 +148,24 @@ export async function toggleUnit(
   data: AppData,
   prompt: PromptFn,
 ): Promise<boolean> {
-  console.log(`Unidad actual: ${unitSymbol(data.unit)}`);
+  console.log(cyan(`Unidad actual: ${unitSymbol(data.unit)}`));
   const raw = (
     await prompt("Selecciona unidad (1 = Celsius, 2 = Fahrenheit): ")
   ).trim();
 
   if (raw === "1") {
     data.unit = "C";
-    console.log("Unidad actualizada a Celsius.");
+    console.log(success("Unidad actualizada a Celsius."));
     return true;
   }
 
   if (raw === "2") {
     data.unit = "F";
-    console.log("Unidad actualizada a Fahrenheit.");
+    console.log(success("Unidad actualizada a Fahrenheit."));
     return true;
   }
 
-  console.log("Seleccion invalida.");
+  console.log(errorText("Seleccion invalida."));
   return false;
 }
 
@@ -167,20 +174,24 @@ async function printWeatherForCity(
   unit: "C" | "F",
 ): Promise<void> {
   try {
-    const temperature = await getCurrentTemperature(
+    const currentTemperature = await getCurrentTemperature(
       city.latitude,
       city.longitude,
       unit,
     );
-    console.log("----------------------------------------");
-    console.log(`${formatCityLabel(city)}`);
-    console.log(`Coordenadas: ${city.latitude}, ${city.longitude}`);
-    console.log(`Temperatura actual: ${temperature}${unitSymbol(unit)}`);
-  } catch (error) {
-    console.log("----------------------------------------");
-    console.log(`${formatCityLabel(city)}`);
+    console.log(cyan("----------------------------------------"));
+    console.log(cyan(`${formatCityLabel(city)}`));
+    console.log(cyan(`Coordenadas: ${city.latitude}, ${city.longitude}`));
     console.log(
+      temperature(`Temperatura actual: ${currentTemperature}${unitSymbol(unit)}`),
+    );
+  } catch (error) {
+    console.log(cyan("----------------------------------------"));
+    console.log(cyan(`${formatCityLabel(city)}`));
+    console.log(
+      errorText(
       `No se pudo obtener el clima: ${error instanceof Error ? error.message : "error desconocido"}`,
+      ),
     );
   }
 }
@@ -194,7 +205,7 @@ async function getSelectedCity(
   const index = Number(raw) - 1;
 
   if (!Number.isInteger(index) || index < 0 || index >= cities.length) {
-    console.log("Seleccion invalida.");
+    console.log(errorText("Seleccion invalida."));
     return null;
   }
 
@@ -205,10 +216,10 @@ function printCities(
   cities: GeocodingResult[],
   defaultCityId: number | null,
 ): void {
-  console.log("Lista de ciudades:");
+  console.log(cyan("Lista de ciudades:"));
   cities.forEach((city, index) => {
     const defaultMark = city.id === defaultCityId ? " [default]" : "";
-    console.log(`  ${index + 1}. ${formatCityLabel(city)}${defaultMark}`);
+    console.log(cyan(`  ${index + 1}. ${formatCityLabel(city)}${defaultMark}`));
   });
 }
 
