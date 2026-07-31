@@ -1,14 +1,6 @@
 {
-  "defaultCityId": "5d2a5b0c-c1f7-444e-a1b0-47ab98487e6e",
+  "defaultCityId": "9854a839-cf70-4e33-94b0-ef2f5c659add",
   "cities": [
-    {
-      "id": "5d2a5b0c-c1f7-444e-a1b0-47ab98487e6e",
-      "name": "Medellín",
-      "country": "Colombia",
-      "admin1": "Antioquia",
-      "latitude": 6.245,
-      "longitude": -75.57151
-    },
     {
       "id": "9854a839-cf70-4e33-94b0-ef2f5c659add",
       "name": "Bogotá",
@@ -16,14 +8,6 @@
       "admin1": "Bogotá D.C.",
       "latitude": 4.60971,
       "longitude": -74.08175
-    },
-    {
-      "id": "0426952a-d801-4d92-9a39-863905c30b98",
-      "name": "Lima",
-      "country": "Perú",
-      "admin1": "Provincia de Lima",
-      "latitude": -12.04318,
-      "longitude": -77.02824
     },
     {
       "id": "c9f305b4-effb-4006-b55d-e82506e9aa38",

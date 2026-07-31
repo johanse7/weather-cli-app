@@ -87,27 +87,24 @@ export async function removeCity(
   }
 
   printCities(data.cities, data.defaultCityId);
-  const raw = (
-    await prompt("Selecciona el numero de ciudad a eliminar: ")
-  ).trim();
-  const index = Number(raw) - 1;
 
-  if (!Number.isInteger(index) || index < 0 || index >= data.cities.length) {
-    console.log("Seleccion invalida.");
+  const cityIdSelected = await getSelectedCity(
+    data.cities,
+    "Selecciona el numero de ciudad a eliminar: ",
+    prompt,
+  );
+
+  if (!cityIdSelected) {
     return false;
   }
 
-  const [removed] = data.cities.splice(index, 1);
-  if (!removed) {
-    console.log("No se pudo eliminar la ciudad.");
-    return false;
-  }
+  data.cities = data.cities.filter((city) => city.id !== cityIdSelected.id);
 
-  if (data.defaultCityId === removed.id) {
+  if (data.defaultCityId === cityIdSelected.id) {
     data.defaultCityId = data.cities[0]?.id ?? null;
   }
 
-  console.log(`Eliminaste: ${formatCityLabel(removed)}`);
+  console.log(`Eliminaste: ${formatCityLabel(cityIdSelected)}`);
   return true;
 }
 
