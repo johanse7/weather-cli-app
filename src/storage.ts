@@ -36,7 +36,7 @@ export async function saveData(data: AppData): Promise<void> {
 function sanitizeData(input: Partial<AppData>): AppData {
   const cities = Array.isArray(input.cities) ? input.cities : [];
   const defaultCityId =
-    typeof input.defaultCityId === "string" || input.defaultCityId === null
+    typeof input.defaultCityId === "number" || input.defaultCityId === null
       ? input.defaultCityId
       : null;
   const unit = input.unit === "F" ? "F" : "C";

@@ -4,6 +4,7 @@ import {
   addCity,
   removeCity,
   setDefaultCity,
+  showDefaultCitySevenDayForecast,
   showAllCitiesWeather,
   showDefaultCityWeather,
   toggleUnit,
@@ -54,6 +55,10 @@ export async function runMenu(data: AppData): Promise<void> {
             if (changed) {
               await saveData(data);
             }
+            break;
+          }
+          case "6": {
+            await showDefaultCitySevenDayForecast(data);
             break;
           }
           case "8": {

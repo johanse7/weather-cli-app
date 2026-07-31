@@ -7,7 +7,11 @@ import {
   temperature,
   unitSymbol,
 } from "./ui.ts";
-import { getCurrentTemperature, searchCity } from "./weather-api.ts";
+import {
+  getCurrentTemperature,
+  getSevenDayForecast,
+  searchCity,
+} from "./weather-api.ts";
 
 type PromptFn = (message: string) => Promise<string>;
 
@@ -34,6 +38,49 @@ export async function showAllCitiesWeather(data: AppData): Promise<void> {
 
   for (const city of data.cities) {
     await printWeatherForCity(city, data.unit);
+  }
+}
+
+export async function showDefaultCitySevenDayForecast(
+  data: AppData,
+): Promise<void> {
+  if (!data.defaultCityId) {
+    console.log(errorText("No hay ciudad default configurada."));
+    return;
+  }
+
+  const city = data.cities.find((item) => item.id === data.defaultCityId);
+  if (!city) {
+    console.log(errorText("La ciudad default ya no existe en tu lista."));
+    return;
+  }
+
+  try {
+    const forecast = await getSevenDayForecast(
+      city.latitude,
+      city.longitude,
+      data.unit,
+    );
+
+    console.log(cyan("----------------------------------------"));
+    console.log(cyan(`${formatCityLabel(city)}`));
+    console.log(cyan("Pronostico de los proximos 7 dias"));
+
+    for (const day of forecast) {
+      console.log(
+        temperature(
+          `${formatForecastDate(day.date)} | Min: ${day.minTemperature}${unitSymbol(data.unit)} | Max: ${day.maxTemperature}${unitSymbol(data.unit)}`,
+        ),
+      );
+    }
+  } catch (error) {
+    console.log(cyan("----------------------------------------"));
+    console.log(cyan(`${formatCityLabel(city)}`));
+    console.log(
+      errorText(
+        `No se pudo obtener el pronostico: ${error instanceof Error ? error.message : "error desconocido"}`,
+      ),
+    );
   }
 }
 
@@ -214,13 +261,26 @@ async function getSelectedCity(
 
 function printCities(
   cities: GeocodingResult[],
-  defaultCityId: number | null,
+  defaultCityId: string | null,
 ): void {
   console.log(cyan("Lista de ciudades:"));
   cities.forEach((city, index) => {
     const defaultMark = city.id === defaultCityId ? " [default]" : "";
     console.log(cyan(`  ${index + 1}. ${formatCityLabel(city)}${defaultMark}`));
   });
+}
+
+function formatForecastDate(dateValue: string): string {
+  const date = new Date(`${dateValue}T00:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    return dateValue;
+  }
+
+  return new Intl.DateTimeFormat("es-ES", {
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(date);
 }
 
 function formatCandidateLabel(city: {

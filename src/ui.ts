@@ -57,6 +57,7 @@ export function printMenu(citiesCount: number, unit: TemperatureUnit): void {
   console.log(cyan("  3. Buscar y agregar ciudad"));
   console.log(cyan("  4. Eliminar ciudad"));
   console.log(cyan("  5. Establecer ciudad default"));
+  console.log(cyan("  6. Pronostico de 7 dias (default)"));
   console.log(cyan(`  8. Ajustes (${unitSymbol(unit)})`));
   console.log(cyan("  9. Salir"));
   console.log(cyan("========================================"));
