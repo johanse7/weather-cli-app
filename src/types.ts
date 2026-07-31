@@ -1,17 +1,10 @@
 export type TemperatureUnit = "C" | "F";
 
-export interface SavedCity {
-  id: string;
-  name: string;
-  country?: string;
-  admin1?: string;
-  latitude: number;
-  longitude: number;
-}
+
 
 export interface AppData {
-  defaultCityId: string | null;
-  cities: SavedCity[];
+  defaultCityId: number | null;
+  cities: GeocodingResult[];
   unit: TemperatureUnit;
 }
 

@@ -1,4 +1,4 @@
-import type { SavedCity, TemperatureUnit } from "./types.ts";
+import type { GeocodingResult, TemperatureUnit } from "./types.ts";
 
 export function printMenu(citiesCount: number, unit: TemperatureUnit): void {
   console.log("\n========================================");
@@ -14,7 +14,7 @@ export function printMenu(citiesCount: number, unit: TemperatureUnit): void {
   console.log("========================================");
 }
 
-export function formatCityLabel(city: SavedCity): string {
+export function formatCityLabel(city: GeocodingResult): string {
   const region = city.admin1 ? `, ${city.admin1}` : "";
   const country = city.country ? `, ${city.country}` : "";
   return `${city.name}${region}${country}`;

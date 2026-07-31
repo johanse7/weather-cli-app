@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
-
-import { getCurrentTemperature, searchCity } from "./weather-api.ts";
+import type { AppData, GeocodingResult } from "./types.ts";
 import { formatCityLabel, unitSymbol } from "./ui.ts";
-import type { AppData, SavedCity } from "./types.ts";
+import { getCurrentTemperature, searchCity } from "./weather-api.ts";
 
 type PromptFn = (message: string) => Promise<string>;
 
@@ -32,7 +30,10 @@ export async function showAllCitiesWeather(data: AppData): Promise<void> {
   }
 }
 
-export async function addCity(data: AppData, prompt: PromptFn): Promise<boolean> {
+export async function addCity(
+  data: AppData,
+  prompt: PromptFn,
+): Promise<boolean> {
   const query = (await prompt("Ingresa el nombre de la ciudad: ")).trim();
   if (!query) {
     console.log("Debes ingresar un nombre de ciudad.");
@@ -41,53 +42,54 @@ export async function addCity(data: AppData, prompt: PromptFn): Promise<boolean>
 
   const result = await searchCity(query);
 
-  if (!result) {
+  if (!result.length) {
     console.log("No encontramos la ciudad.");
     return false;
   }
 
-  const alreadyExists = data.cities.some(
-    (city) => city.name.toLowerCase() === result.name.toLowerCase() && city.country === result.country,
-  );
+  console.log("resulttado de busqueda:");
+  printCities(result, null);
 
-  if (alreadyExists) {
-    console.log("Esa ciudad ya esta guardada.");
-    return false;
-  }
-
-  console.log(`Encontrada: ${formatCandidateLabel(result)} (${result.latitude}, ${result.longitude})`);
-  const confirm = (await prompt("Deseas agregarla? (s/n): ")).trim().toLowerCase();
+  const confirm = (await prompt("Deseas agregarla? (s/n): "))
+    .trim()
+    .toLowerCase();
   if (confirm !== "s") {
     console.log("Operacion cancelada.");
     return false;
   }
 
-  const city: SavedCity = {
-    id: randomUUID(),
-    name: result.name,
-    country: result.country,
-    admin1: result.admin1,
-    latitude: result.latitude,
-    longitude: result.longitude,
-  };
+  const cityIdSelected = await getSelectedCity(
+    result,
+    "Selecciona el numero de ciudad a agregar: ",
+    prompt,
+  );
 
-  data.cities.push(city);
+  if (!cityIdSelected) {
+    return false;
+  }
+
+  data.cities.push(cityIdSelected);
   if (!data.defaultCityId) {
-    data.defaultCityId = city.id;
+    data.defaultCityId = cityIdSelected.id;
   }
 
   console.log("Ciudad agregada correctamente.");
   return true;
 }
 
-export async function removeCity(data: AppData, prompt: PromptFn): Promise<boolean> {
+export async function removeCity(
+  data: AppData,
+  prompt: PromptFn,
+): Promise<boolean> {
   if (data.cities.length === 0) {
     console.log("No hay ciudades para eliminar.");
     return false;
   }
 
   printCities(data.cities, data.defaultCityId);
-  const raw = (await prompt("Selecciona el numero de ciudad a eliminar: ")).trim();
+  const raw = (
+    await prompt("Selecciona el numero de ciudad a eliminar: ")
+  ).trim();
   const index = Number(raw) - 1;
 
   if (!Number.isInteger(index) || index < 0 || index >= data.cities.length) {
@@ -109,7 +111,10 @@ export async function removeCity(data: AppData, prompt: PromptFn): Promise<boole
   return true;
 }
 
-export async function setDefaultCity(data: AppData, prompt: PromptFn): Promise<boolean> {
+export async function setDefaultCity(
+  data: AppData,
+  prompt: PromptFn,
+): Promise<boolean> {
   if (data.cities.length === 0) {
     console.log("No hay ciudades guardadas.");
     return false;
@@ -135,9 +140,14 @@ export async function setDefaultCity(data: AppData, prompt: PromptFn): Promise<b
   return true;
 }
 
-export async function toggleUnit(data: AppData, prompt: PromptFn): Promise<boolean> {
+export async function toggleUnit(
+  data: AppData,
+  prompt: PromptFn,
+): Promise<boolean> {
   console.log(`Unidad actual: ${unitSymbol(data.unit)}`);
-  const raw = (await prompt("Selecciona unidad (1 = Celsius, 2 = Fahrenheit): ")).trim();
+  const raw = (
+    await prompt("Selecciona unidad (1 = Celsius, 2 = Fahrenheit): ")
+  ).trim();
 
   if (raw === "1") {
     data.unit = "C";
@@ -155,9 +165,16 @@ export async function toggleUnit(data: AppData, prompt: PromptFn): Promise<boole
   return false;
 }
 
-async function printWeatherForCity(city: SavedCity, unit: "C" | "F"): Promise<void> {
+async function printWeatherForCity(
+  city: GeocodingResult,
+  unit: "C" | "F",
+): Promise<void> {
   try {
-    const temperature = await getCurrentTemperature(city.latitude, city.longitude, unit);
+    const temperature = await getCurrentTemperature(
+      city.latitude,
+      city.longitude,
+      unit,
+    );
     console.log("----------------------------------------");
     console.log(`${formatCityLabel(city)}`);
     console.log(`Coordenadas: ${city.latitude}, ${city.longitude}`);
@@ -171,15 +188,38 @@ async function printWeatherForCity(city: SavedCity, unit: "C" | "F"): Promise<vo
   }
 }
 
-function printCities(cities: SavedCity[], defaultCityId: string | null): void {
-  console.log("Ciudades guardadas:");
+async function getSelectedCity(
+  cities: GeocodingResult[],
+  promptMessage: string,
+  prompt: PromptFn,
+) {
+  const raw = (await prompt(promptMessage))?.trim();
+  const index = Number(raw) - 1;
+
+  if (!Number.isInteger(index) || index < 0 || index >= cities.length) {
+    console.log("Seleccion invalida.");
+    return null;
+  }
+
+  return cities[index];
+}
+
+function printCities(
+  cities: GeocodingResult[],
+  defaultCityId: number | null,
+): void {
+  console.log("Lista de ciudades:");
   cities.forEach((city, index) => {
     const defaultMark = city.id === defaultCityId ? " [default]" : "";
     console.log(`  ${index + 1}. ${formatCityLabel(city)}${defaultMark}`);
   });
 }
 
-function  formatCandidateLabel(city: { name: string; admin1?: string; country?: string }): string {
+function formatCandidateLabel(city: {
+  name: string;
+  admin1?: string;
+  country?: string;
+}): string {
   const region = city.admin1 ? `, ${city.admin1}` : "";
   const country = city.country ? `, ${city.country}` : "";
   return `${city.name}${region}${country}`;

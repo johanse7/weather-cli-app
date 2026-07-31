@@ -15,7 +15,7 @@ import { printMenu } from "./ui.ts";
 const PROMPT_PREFIX = "-> ";
 
 export async function runMenu(data: AppData): Promise<void> {
-  console.log("Bienvenido a la aplicacion de clima!", data);
+  console.log("Bienvenido a la aplicacion de clima!");
   const io = createInterface({ input, output });
   const prompt = makePrompt(io);
   let running = true;
